@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import "./App.css"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
@@ -26,10 +27,8 @@ function loadStudents() {
 }
 
 export default function App() {
-  // Stan domenowy inicjalizowany z localStorage
   const [students, setStudents] = useState(loadStudents)
 
-  // Stan interfejsu
   const [selectedId, setSelectedId] = useState(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -37,12 +36,10 @@ export default function App() {
   const [sort] = useState("fullName")
   const [order, setOrder] = useState("asc")
 
-  // Synchronizacja stanu studentów z localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(students))
   }, [students])
 
-  // Synchronizacja tytułu strony z liczbą studentów
   useEffect(() => {
     document.title = `Studenci (${students.length})`
   }, [students.length])
@@ -82,7 +79,6 @@ export default function App() {
     setFieldOfStudy("")
   }
 
-  // Wartości wyliczane
   const totalCount = students.length
   const activeCount = students.filter(student => student.active).length
   const existingEmails = students.map(student => student.email)
@@ -105,7 +101,7 @@ export default function App() {
       <main>
         <StudentSummary total={totalCount} active={activeCount} />
 
-        <div>
+        <div className="toolbar">
           <button
             type="button"
             onClick={() => setIsFormOpen(current => !current)}
