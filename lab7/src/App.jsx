@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
@@ -9,9 +9,25 @@ import StudentDetails from "./components/StudentDetails"
 import initialStudents from "./data/initialStudents"
 import { filterAndSortStudents } from "./utils/studentFilters"
 
+const STORAGE_KEY = "lab7.students"
+
+function loadStudents() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) {
+      return initialStudents
+    }
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : initialStudents
+  } catch (error) {
+    console.error("Nie udało się odczytać danych:", error)
+    return initialStudents
+  }
+}
+
 export default function App() {
-  // Stan domenowy
-  const [students, setStudents] = useState(initialStudents)
+  // Stan domenowy inicjalizowany z localStorage
+  const [students, setStudents] = useState(loadStudents)
 
   // Stan interfejsu
   const [selectedId, setSelectedId] = useState(null)
@@ -20,6 +36,16 @@ export default function App() {
   const [fieldOfStudy, setFieldOfStudy] = useState("")
   const [sort] = useState("fullName")
   const [order, setOrder] = useState("asc")
+
+  // Synchronizacja stanu studentów z localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students))
+  }, [students])
+
+  // Synchronizacja tytułu strony z liczbą studentów
+  useEffect(() => {
+    document.title = `Studenci (${students.length})`
+  }, [students.length])
 
   function addStudent(data) {
     setStudents(current => [
@@ -49,13 +75,20 @@ export default function App() {
     )
   }
 
-  // Wartości wyliczane (bez dodatkowego useState)
+  function resetToSampleData() {
+    setStudents(initialStudents)
+    setSelectedId(null)
+    setSearchQuery("")
+    setFieldOfStudy("")
+  }
+
+  // Wartości wyliczane
   const totalCount = students.length
   const activeCount = students.filter(student => student.active).length
   const existingEmails = students.map(student => student.email)
-  const availableFields = [...new Set(students.map(student => student.fieldOfStudy))].sort(
-    (a, b) => a.localeCompare(b, "pl")
-  )
+  const availableFields = [
+    ...new Set(students.map(student => student.fieldOfStudy))
+  ].sort((a, b) => a.localeCompare(b, "pl"))
 
   const visibleStudents = filterAndSortStudents(students, {
     searchQuery,
@@ -78,6 +111,10 @@ export default function App() {
             onClick={() => setIsFormOpen(current => !current)}
           >
             {isFormOpen ? "Ukryj formularz" : "Dodaj nowego studenta"}
+          </button>
+
+          <button type="button" onClick={resetToSampleData}>
+            Przywróć dane przykładowe
           </button>
         </div>
 
