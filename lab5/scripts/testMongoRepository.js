@@ -23,9 +23,9 @@ async function main() {
     })
     console.log("create:", created._id.toString(), created.email)
 
-    // 2. findAll
-    const all = await repo.findAll()
-    console.log("findAll: liczba rekordów =", all.length)
+// 2. findAll
+    const { items: all, total } = await repo.findAll()
+    console.log("findAll: liczba rekordów =", all.length, "total =", total)
 
     // 3. findById
     const found = await repo.findById(created._id)

@@ -41,6 +41,9 @@ const studentSchema = new mongoose.Schema(
     { timestamps: true }
 )
 
+studentSchema.index({ city: 1 })
+studentSchema.index({ city: 1, fullName: 1, _id: 1 })
+
 const Student = mongoose.model("Student", studentSchema)
 
 module.exports = Student
