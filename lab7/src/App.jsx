@@ -1,7 +1,9 @@
+import { useState } from "react"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
 import StudentList from "./components/StudentList"
+import StudentDetails from "./components/StudentDetails"
 import initialStudents from "./data/initialStudents"
 
 function filterStudents(students, query, fieldOfStudy) {
@@ -25,22 +27,50 @@ const query = ""
 const fieldOfStudy = ""
 
 export default function App() {
-  const total = initialStudents.length
-  const active = initialStudents.filter(s => s.active).length
+  const [students, setStudents] = useState(initialStudents)
+  const [selectedId, setSelectedId] = useState(null)
 
-  const filteredStudents = filterStudents(initialStudents, query, fieldOfStudy)
+  function deleteStudent(id) {
+    setStudents(current => current.filter(student => student.id !== id))
+    setSelectedId(current => (current === id ? null : current))
+  }
+
+  function toggleActive(id) {
+    setStudents(current =>
+      current.map(student =>
+        student.id === id
+          ? { ...student, active: !student.active }
+          : student
+      )
+    )
+  }
+
+  const total = students.length
+  const active = students.filter(s => s.active).length
+
+  const filteredStudents = filterStudents(students, query, fieldOfStudy)
   const visibleStudents = [...filteredStudents].sort((a, b) =>
     a.fullName.localeCompare(b.fullName, "pl")
   )
+
+  const selectedStudent = students.find(s => s.id === selectedId) || null
 
   return (
     <>
       <Header title="Panel studentów" />
       <main>
         <StudentSummary total={total} active={active} />
+        <StudentDetails
+          student={selectedStudent}
+          onClose={() => setSelectedId(null)}
+        />
         <StudentList
           students={visibleStudents}
-          totalCount={initialStudents.length}
+          totalCount={students.length}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onDelete={deleteStudent}
+          onToggleActive={toggleActive}
         />
       </main>
       <Footer />

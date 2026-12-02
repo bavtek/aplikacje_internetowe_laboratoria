@@ -1,6 +1,13 @@
 import StudentCard from "./StudentCard"
 
-export default function StudentList({ students, totalCount }) {
+export default function StudentList({
+  students,
+  totalCount,
+  selectedId,
+  onSelect,
+  onDelete,
+  onToggleActive
+}) {
   if (totalCount === 0) {
     return <p>Brak studentów.</p>
   }
@@ -12,7 +19,14 @@ export default function StudentList({ students, totalCount }) {
   return (
     <section>
       {students.map(student => (
-        <StudentCard key={student.id} student={student} />
+        <StudentCard
+          key={student.id}
+          student={student}
+          selected={student.id === selectedId}
+          onSelect={onSelect}
+          onDelete={onDelete}
+          onToggleActive={onToggleActive}
+        />
       ))}
     </section>
   )
