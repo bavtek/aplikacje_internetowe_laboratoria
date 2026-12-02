@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react"
+import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router"
 import "./App.css"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
-import StudentSummary from "./components/StudentSummary"
-import StudentForm from "./components/StudentForm"
-import StudentFilters from "./components/StudentFilters"
-import StudentList from "./components/StudentList"
-import StudentDetails from "./components/StudentDetails"
+import StudentsPage from "./pages/StudentsPage"
+import StudentDetailsPage from "./pages/StudentDetailsPage"
+import NotFoundPage from "./pages/NotFoundPage"
 import initialStudents from "./data/initialStudents"
-import { filterAndSortStudents } from "./utils/studentFilters"
 
 const STORAGE_KEY = "lab7.students"
 
@@ -29,13 +27,6 @@ function loadStudents() {
 export default function App() {
   const [students, setStudents] = useState(loadStudents)
 
-  const [selectedId, setSelectedId] = useState(null)
-  const [isFormOpen, setIsFormOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [fieldOfStudy, setFieldOfStudy] = useState("")
-  const [sort] = useState("fullName")
-  const [order, setOrder] = useState("asc")
-
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(students))
   }, [students])
@@ -54,12 +45,10 @@ export default function App() {
         createdAt: new Date().toISOString()
       }
     ])
-    setIsFormOpen(false)
   }
 
   function deleteStudent(id) {
     setStudents(current => current.filter(student => student.id !== id))
-    setSelectedId(current => (current === id ? null : current))
   }
 
   function toggleActive(id) {
@@ -74,76 +63,37 @@ export default function App() {
 
   function resetToSampleData() {
     setStudents(initialStudents)
-    setSelectedId(null)
-    setSearchQuery("")
-    setFieldOfStudy("")
   }
 
-  const totalCount = students.length
-  const activeCount = students.filter(student => student.active).length
-  const existingEmails = students.map(student => student.email)
-  const availableFields = [
-    ...new Set(students.map(student => student.fieldOfStudy))
-  ].sort((a, b) => a.localeCompare(b, "pl"))
-
-  const visibleStudents = filterAndSortStudents(students, {
-    searchQuery,
-    fieldOfStudy,
-    sort,
-    order
-  })
-
-  const selectedStudent = students.find(s => s.id === selectedId) || null
-
   return (
-    <>
+    <BrowserRouter>
       <Header title="Panel studentów" />
+      <nav className="main-nav">
+        <NavLink to="/students">Studenci</NavLink>
+      </nav>
       <main>
-        <StudentSummary total={totalCount} active={activeCount} />
-
-        <div className="toolbar">
-          <button
-            type="button"
-            onClick={() => setIsFormOpen(current => !current)}
-          >
-            {isFormOpen ? "Ukryj formularz" : "Dodaj nowego studenta"}
-          </button>
-
-          <button type="button" onClick={resetToSampleData}>
-            Przywróć dane przykładowe
-          </button>
-        </div>
-
-        {isFormOpen && (
-          <StudentForm onAdd={addStudent} existingEmails={existingEmails} />
-        )}
-
-        <StudentFilters
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          fieldOfStudy={fieldOfStudy}
-          onFieldChange={setFieldOfStudy}
-          availableFields={availableFields}
-          order={order}
-          onOrderChange={setOrder}
-          filteredCount={visibleStudents.length}
-        />
-
-        <StudentDetails
-          student={selectedStudent}
-          onClose={() => setSelectedId(null)}
-        />
-
-        <StudentList
-          students={visibleStudents}
-          totalCount={totalCount}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          onDelete={deleteStudent}
-          onToggleActive={toggleActive}
-        />
+        <Routes>
+          <Route path="/" element={<Navigate to="/students" replace />} />
+          <Route
+            path="/students"
+            element={
+              <StudentsPage
+                students={students}
+                onAddStudent={addStudent}
+                onDeleteStudent={deleteStudent}
+                onToggleActive={toggleActive}
+                onReset={resetToSampleData}
+              />
+            }
+          />
+          <Route
+            path="/students/:id"
+            element={<StudentDetailsPage students={students} />}
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
       <Footer />
-    </>
+    </BrowserRouter>
   )
 }
