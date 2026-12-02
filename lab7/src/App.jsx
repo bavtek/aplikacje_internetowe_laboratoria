@@ -3,33 +3,23 @@ import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentSummary from "./components/StudentSummary"
 import StudentForm from "./components/StudentForm"
+import StudentFilters from "./components/StudentFilters"
 import StudentList from "./components/StudentList"
 import StudentDetails from "./components/StudentDetails"
 import initialStudents from "./data/initialStudents"
-
-function filterStudents(students, query, fieldOfStudy) {
-  const normalizedQuery = query.trim().toLowerCase()
-  const normalizedField = fieldOfStudy.trim().toLowerCase()
-
-  return students.filter(student => {
-    const matchesQuery =
-      !normalizedQuery ||
-      student.fullName.toLowerCase().includes(normalizedQuery)
-
-    const matchesField =
-      !normalizedField ||
-      student.fieldOfStudy.toLowerCase() === normalizedField
-
-    return matchesQuery && matchesField
-  })
-}
-
-const query = ""
-const fieldOfStudy = ""
+import { filterAndSortStudents } from "./utils/studentFilters"
 
 export default function App() {
+  // Stan domenowy
   const [students, setStudents] = useState(initialStudents)
+
+  // Stan interfejsu
   const [selectedId, setSelectedId] = useState(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [fieldOfStudy, setFieldOfStudy] = useState("")
+  const [sort] = useState("fullName")
+  const [order, setOrder] = useState("asc")
 
   function addStudent(data) {
     setStudents(current => [
@@ -41,6 +31,7 @@ export default function App() {
         createdAt: new Date().toISOString()
       }
     ])
+    setIsFormOpen(false)
   }
 
   function deleteStudent(id) {
@@ -58,14 +49,20 @@ export default function App() {
     )
   }
 
-  const total = students.length
-  const active = students.filter(s => s.active).length
-  const existingEmails = students.map(s => s.email)
-
-  const filteredStudents = filterStudents(students, query, fieldOfStudy)
-  const visibleStudents = [...filteredStudents].sort((a, b) =>
-    a.fullName.localeCompare(b.fullName, "pl")
+  // Wartości wyliczane (bez dodatkowego useState)
+  const totalCount = students.length
+  const activeCount = students.filter(student => student.active).length
+  const existingEmails = students.map(student => student.email)
+  const availableFields = [...new Set(students.map(student => student.fieldOfStudy))].sort(
+    (a, b) => a.localeCompare(b, "pl")
   )
+
+  const visibleStudents = filterAndSortStudents(students, {
+    searchQuery,
+    fieldOfStudy,
+    sort,
+    order
+  })
 
   const selectedStudent = students.find(s => s.id === selectedId) || null
 
@@ -73,15 +70,40 @@ export default function App() {
     <>
       <Header title="Panel studentów" />
       <main>
-        <StudentSummary total={total} active={active} />
-        <StudentForm onAdd={addStudent} existingEmails={existingEmails} />
+        <StudentSummary total={totalCount} active={activeCount} />
+
+        <div>
+          <button
+            type="button"
+            onClick={() => setIsFormOpen(current => !current)}
+          >
+            {isFormOpen ? "Ukryj formularz" : "Dodaj nowego studenta"}
+          </button>
+        </div>
+
+        {isFormOpen && (
+          <StudentForm onAdd={addStudent} existingEmails={existingEmails} />
+        )}
+
+        <StudentFilters
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          fieldOfStudy={fieldOfStudy}
+          onFieldChange={setFieldOfStudy}
+          availableFields={availableFields}
+          order={order}
+          onOrderChange={setOrder}
+          filteredCount={visibleStudents.length}
+        />
+
         <StudentDetails
           student={selectedStudent}
           onClose={() => setSelectedId(null)}
         />
+
         <StudentList
           students={visibleStudents}
-          totalCount={students.length}
+          totalCount={totalCount}
           selectedId={selectedId}
           onSelect={setSelectedId}
           onDelete={deleteStudent}
