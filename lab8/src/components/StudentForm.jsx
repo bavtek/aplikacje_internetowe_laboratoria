@@ -6,11 +6,18 @@ const emptyForm = {
   email: "",
   city: "",
   fieldOfStudy: "",
-  year: "1"
+  year: "1",
+  active: true
 }
 
-export default function StudentForm({ onAdd, existingEmails = [] }) {
-  const [form, setForm] = useState(emptyForm)
+export default function StudentForm({
+  initialValues = emptyForm,
+  onSubmit,
+  serverErrors = {},
+  saving = false,
+  submitLabel = "Zapisz"
+}) {
+  const [form, setForm] = useState(initialValues)
   const [errors, setErrors] = useState({})
 
   function handleChange(event) {
@@ -21,32 +28,31 @@ export default function StudentForm({ onAdd, existingEmails = [] }) {
     }))
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
-    const nextErrors = validateStudent(form, existingEmails)
+    const nextErrors = validateStudent(form)
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
       return
     }
 
-    onAdd({
-      fullName: form.fullName.trim(),
-      email: form.email.trim(),
-      city: form.city.trim(),
-      fieldOfStudy: form.fieldOfStudy.trim(),
-      year: Number(form.year)
-    })
-
-    setForm(emptyForm)
-    setErrors({})
+    const saved = await onSubmit(form)
+    if (saved) {
+      setForm(initialValues)
+      setErrors({})
+    }
   }
+
+  const fullNameError = errors.fullName ?? serverErrors.fullName
+  const emailError = errors.email ?? serverErrors.email
+  const cityError = errors.city ?? serverErrors.city
+  const fieldOfStudyError = errors.fieldOfStudy ?? serverErrors.fieldOfStudy
+  const yearError = errors.year ?? serverErrors.year
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h2>Dodaj studenta</h2>
-
       <div>
         <label htmlFor="fullName">Imię i nazwisko</label>
         <input
@@ -55,7 +61,7 @@ export default function StudentForm({ onAdd, existingEmails = [] }) {
           value={form.fullName}
           onChange={handleChange}
         />
-        {errors.fullName && <p role="alert">{errors.fullName}</p>}
+        {fullNameError && <p role="alert">{fullNameError}</p>}
       </div>
 
       <div>
@@ -67,7 +73,7 @@ export default function StudentForm({ onAdd, existingEmails = [] }) {
           value={form.email}
           onChange={handleChange}
         />
-        {errors.email && <p role="alert">{errors.email}</p>}
+        {emailError && <p role="alert">{emailError}</p>}
       </div>
 
       <div>
@@ -78,7 +84,7 @@ export default function StudentForm({ onAdd, existingEmails = [] }) {
           value={form.city}
           onChange={handleChange}
         />
-        {errors.city && <p role="alert">{errors.city}</p>}
+        {cityError && <p role="alert">{cityError}</p>}
       </div>
 
       <div>
@@ -89,7 +95,7 @@ export default function StudentForm({ onAdd, existingEmails = [] }) {
           value={form.fieldOfStudy}
           onChange={handleChange}
         />
-        {errors.fieldOfStudy && <p role="alert">{errors.fieldOfStudy}</p>}
+        {fieldOfStudyError && <p role="alert">{fieldOfStudyError}</p>}
       </div>
 
       <div>
@@ -103,11 +109,11 @@ export default function StudentForm({ onAdd, existingEmails = [] }) {
           value={form.year}
           onChange={handleChange}
         />
-        {errors.year && <p role="alert">{errors.year}</p>}
+        {yearError && <p role="alert">{yearError}</p>}
       </div>
 
-      <button type="submit" disabled={!form.fullName.trim()}>
-        Dodaj studenta
+      <button type="submit" disabled={saving || !form.fullName.trim()}>
+        {saving ? "Zapisywanie..." : submitLabel}
       </button>
     </form>
   )
