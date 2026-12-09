@@ -3,6 +3,7 @@ import { Link } from "react-router"
 export default function StudentCard({
   student,
   selected,
+  isToggling = false,
   onSelect,
   onDelete,
   onToggleActive
@@ -22,6 +23,7 @@ export default function StudentCard({
         <input
           type="checkbox"
           checked={student.active}
+          disabled={isToggling}
           onChange={() => onToggleActive(student.id)}
         />
         Aktywny
@@ -33,6 +35,9 @@ export default function StudentCard({
         </button>
         <Link to={`/students/${student.id}`} className="btn-link">
           Szczegóły
+        </Link>
+        <Link to={`/students/${student.id}/edit`} className="btn-link">
+          Edytuj
         </Link>
         <button
           type="button"

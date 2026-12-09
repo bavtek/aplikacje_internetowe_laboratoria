@@ -25,6 +25,9 @@ export default function StudentsPage() {
   const [formError, setFormError] = useState("")
   const [serverErrors, setServerErrors] = useState({})
 
+  const [togglingId, setTogglingId] = useState(null)
+  const [actionError, setActionError] = useState("")
+
   useEffect(() => {
     const controller = new AbortController()
 
@@ -67,6 +70,22 @@ export default function StudentsPage() {
     }
   }
 
+  async function handleToggleActive(id) {
+    const student = pageData.items.find(s => s.id === id)
+    if (!student) return
+
+    setTogglingId(id)
+    setActionError("")
+    try {
+      await studentsApi.patch(id, { active: !student.active })
+      setReloadKey(key => key + 1)
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setTogglingId(null)
+    }
+  }
+
   const activeOnPage = pageData.items.filter(s => s.active).length
 
   if (status === "loading") {
@@ -90,6 +109,8 @@ export default function StudentsPage() {
   return (
     <>
       <StudentSummary total={pageData.total} active={activeOnPage} />
+
+      {actionError && <p role="alert">{actionError}</p>}
 
       <div className="toolbar">
         <button
@@ -130,9 +151,10 @@ export default function StudentsPage() {
           students={pageData.items}
           totalCount={pageData.total}
           selectedId={null}
+          togglingId={togglingId}
           onSelect={id => navigate(`/students/${id}`)}
           onDelete={() => {}}
-          onToggleActive={() => {}}
+          onToggleActive={handleToggleActive}
         />
       )}
     </>

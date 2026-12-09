@@ -4,6 +4,7 @@ export default function StudentList({
   students,
   totalCount,
   selectedId,
+  togglingId = null,
   onSelect,
   onDelete,
   onToggleActive
@@ -23,6 +24,7 @@ export default function StudentList({
           key={student.id}
           student={student}
           selected={student.id === selectedId}
+          isToggling={togglingId === student.id}
           onSelect={onSelect}
           onDelete={onDelete}
           onToggleActive={onToggleActive}
