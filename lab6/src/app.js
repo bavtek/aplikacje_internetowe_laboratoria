@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const studentRoutes = require("./routes/studentRoutes");
+const authRoutes = require("./routes/authRoutes");
 const errorHandler = require("./middleware/errorHandler");
 const ApiError = require("./errors/ApiError");
 
@@ -9,6 +10,7 @@ app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
 const v1 = express.Router();
+v1.use("/auth", authRoutes);
 v1.use("/students", studentRoutes);
 app.use("/api/v1", v1);
 
