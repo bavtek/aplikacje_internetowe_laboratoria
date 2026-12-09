@@ -1,50 +1,89 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useNavigate } from "react-router"
+import { studentsApi } from "../api/studentsApi"
 import StudentSummary from "../components/StudentSummary"
-import StudentForm from "../components/StudentForm"
 import StudentList from "../components/StudentList"
 
-export default function StudentsPage({
-  students,
-  onAddStudent,
-  onDeleteStudent,
-  onToggleActive
-}) {
-  const [isFormOpen, setIsFormOpen] = useState(false)
+export default function StudentsPage() {
+  const navigate = useNavigate()
 
-  function handleAdd(data) {
-    onAddStudent(data)
-    setIsFormOpen(false)
+  const [pageData, setPageData] = useState({
+    items: [],
+    page: 1,
+    limit: 10,
+    total: 0,
+    pages: 0
+  })
+  const [status, setStatus] = useState("loading")
+  const [error, setError] = useState("")
+  const [reloadKey, setReloadKey] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadStudents() {
+      setStatus("loading")
+      setError("")
+      try {
+        const data = await studentsApi.list("?page=1&limit=10", {
+          signal: controller.signal
+        })
+        setPageData(data)
+        setStatus("data")
+      } catch (err) {
+        if (err.name === "AbortError") return
+        setError(err.message)
+        setStatus("error")
+      }
+    }
+
+    loadStudents()
+
+    return () => controller.abort()
+  }, [reloadKey])
+
+  const activeOnPage = pageData.items.filter(s => s.active).length
+
+  if (status === "loading") {
+    return <p>Ładowanie studentów...</p>
   }
 
-  const totalCount = students.length
-  const activeCount = students.filter(student => student.active).length
-  const existingEmails = students.map(student => student.email)
+  if (status === "error") {
+    return (
+      <section role="alert">
+        <p>{error}</p>
+        <button
+          type="button"
+          onClick={() => setReloadKey(value => value + 1)}
+        >
+          Spróbuj ponownie
+        </button>
+      </section>
+    )
+  }
 
   return (
     <>
-      <StudentSummary total={totalCount} active={activeCount} />
+      <StudentSummary total={pageData.total} active={activeOnPage} />
 
-      <div className="toolbar">
-        <button
-          type="button"
-          onClick={() => setIsFormOpen(current => !current)}
-        >
-          {isFormOpen ? "Ukryj formularz" : "Dodaj nowego studenta"}
-        </button>
-      </div>
+      <p>
+        Łącznie studentów: <strong>{pageData.total}</strong> | Strona{" "}
+        <strong>{pageData.page}</strong> z{" "}
+        <strong>{Math.max(pageData.pages, 1)}</strong>
+      </p>
 
-      {isFormOpen && (
-        <StudentForm onAdd={handleAdd} existingEmails={existingEmails} />
+      {pageData.items.length === 0 ? (
+        <p>Brak studentów.</p>
+      ) : (
+        <StudentList
+          students={pageData.items}
+          totalCount={pageData.total}
+          selectedId={null}
+          onSelect={id => navigate(`/students/${id}`)}
+          onDelete={() => {}}
+          onToggleActive={() => {}}
+        />
       )}
-
-      <StudentList
-        students={students}
-        totalCount={totalCount}
-        selectedId={null}
-        onSelect={() => {}}
-        onDelete={onDeleteStudent}
-        onToggleActive={onToggleActive}
-      />
     </>
   )
 }

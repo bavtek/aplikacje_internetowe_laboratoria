@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router"
 import "./App.css"
 import Header from "./components/Header"
@@ -8,27 +7,6 @@ import StudentDetailsPage from "./pages/StudentDetailsPage"
 import NotFoundPage from "./pages/NotFoundPage"
 
 export default function App() {
-  const [students, setStudents] = useState([])
-
-  function addStudent(data) {
-    // W 8.1 nie nadajemy już id lokalnie - serwer nada id w zadaniu 8.5
-    setStudents(current => [...current, data])
-  }
-
-  function deleteStudent(id) {
-    setStudents(current => current.filter(student => student.id !== id))
-  }
-
-  function toggleActive(id) {
-    setStudents(current =>
-      current.map(student =>
-        student.id === id
-          ? { ...student, active: !student.active }
-          : student
-      )
-    )
-  }
-
   return (
     <BrowserRouter>
       <Header title="Panel studentów" />
@@ -38,20 +16,10 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Navigate to="/students" replace />} />
-          <Route
-            path="/students"
-            element={
-              <StudentsPage
-                students={students}
-                onAddStudent={addStudent}
-                onDeleteStudent={deleteStudent}
-                onToggleActive={toggleActive}
-              />
-            }
-          />
+          <Route path="/students" element={<StudentsPage />} />
           <Route
             path="/students/:id"
-            element={<StudentDetailsPage students={students} />}
+            element={<StudentDetailsPage students={[]} />}
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
