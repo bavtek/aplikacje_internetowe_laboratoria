@@ -1,13 +1,32 @@
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router"
+import { useNavigate, useSearchParams } from "react-router"
 import { studentsApi } from "../api/studentsApi"
 import StudentSummary from "../components/StudentSummary"
 import StudentForm from "../components/StudentForm"
+import StudentFilters from "../components/StudentFilters"
 import StudentList from "../components/StudentList"
 import { toStudentPayload, toFieldErrors } from "../utils/studentPayload"
+import { buildQueryString } from "../utils/queryString"
+
+function positiveInt(value, fallback) {
+  const n = Number(value)
+  return Number.isInteger(n) && n > 0 ? n : fallback
+}
 
 export default function StudentsPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const query = {
+    city: searchParams.get("city") ?? "",
+    fieldOfStudy: searchParams.get("fieldOfStudy") ?? "",
+    sort: searchParams.get("sort") ?? "fullName",
+    order: searchParams.get("order") ?? "asc",
+    page: positiveInt(searchParams.get("page"), 1),
+    limit: positiveInt(searchParams.get("limit"), 10)
+  }
+
+  const queryString = buildQueryString(query)
 
   const [pageData, setPageData] = useState({
     items: [],
@@ -19,6 +38,7 @@ export default function StudentsPage() {
   const [status, setStatus] = useState("loading")
   const [error, setError] = useState("")
   const [reloadKey, setReloadKey] = useState(0)
+  const [searchName, setSearchName] = useState("")
 
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [formStatus, setFormStatus] = useState("idle")
@@ -36,7 +56,7 @@ export default function StudentsPage() {
       setStatus("loading")
       setError("")
       try {
-        const data = await studentsApi.list("?page=1&limit=10", {
+        const data = await studentsApi.list(queryString, {
           signal: controller.signal
         })
         setPageData(data)
@@ -51,7 +71,29 @@ export default function StudentsPage() {
     loadStudents()
 
     return () => controller.abort()
-  }, [reloadKey])
+  }, [queryString, reloadKey])
+
+  function updateQuery(changes) {
+    const next = { ...query, ...changes }
+    if (!("page" in changes)) {
+      next.page = 1
+    }
+    setSearchParams(buildQueryString(next))
+  }
+
+  function resetFilters() {
+    setSearchName("")
+    setSearchParams(
+      buildQueryString({
+        city: "",
+        fieldOfStudy: "",
+        sort: "fullName",
+        order: "asc",
+        page: 1,
+        limit: 10
+      })
+    )
+  }
 
   async function handleAdd(form) {
     setFormStatus("saving")
@@ -106,25 +148,19 @@ export default function StudentsPage() {
     }
   }
 
-  const activeOnPage = pageData.items.filter(s => s.active).length
+  const visibleStudents = searchName.trim()
+    ? pageData.items.filter(s =>
+        s.fullName.toLowerCase().includes(searchName.trim().toLowerCase())
+      )
+    : pageData.items
 
-  if (status === "loading") {
-    return <p>Ładowanie studentów...</p>
-  }
+  const hasActiveFilters =
+    Boolean(query.city.trim()) ||
+    Boolean(query.fieldOfStudy.trim()) ||
+    Boolean(searchName.trim())
 
-  if (status === "error") {
-    return (
-      <section role="alert">
-        <p>{error}</p>
-        <button
-          type="button"
-          onClick={() => setReloadKey(value => value + 1)}
-        >
-          Spróbuj ponownie
-        </button>
-      </section>
-    )
-  }
+  const activeOnPage = visibleStudents.filter(s => s.active).length
+  const totalPages = Math.max(pageData.pages, 1)
 
   return (
     <>
@@ -158,25 +194,76 @@ export default function StudentsPage() {
         </section>
       )}
 
-      <p>
-        Łącznie studentów: <strong>{pageData.total}</strong> | Strona{" "}
-        <strong>{pageData.page}</strong> z{" "}
-        <strong>{Math.max(pageData.pages, 1)}</strong>
-      </p>
+      <StudentFilters
+        city={query.city}
+        fieldOfStudy={query.fieldOfStudy}
+        sort={query.sort}
+        order={query.order}
+        searchName={searchName}
+        onSearchNameChange={setSearchName}
+        onUpdateQuery={updateQuery}
+        onReset={resetFilters}
+      />
 
-      {pageData.items.length === 0 ? (
-        <p>Brak studentów.</p>
-      ) : (
-        <StudentList
-          students={pageData.items}
-          totalCount={pageData.total}
-          selectedId={null}
-          togglingId={togglingId}
-          deletingId={deletingId}
-          onSelect={id => navigate(`/students/${id}`)}
-          onDelete={handleDelete}
-          onToggleActive={handleToggleActive}
-        />
+      {status === "loading" && <p>Ładowanie studentów...</p>}
+
+      {status === "error" && (
+        <section role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey(value => value + 1)}
+          >
+            Spróbuj ponownie
+          </button>
+        </section>
+      )}
+
+      {status === "data" && (
+        <>
+          <div className="toolbar">
+            <span>
+              Łącznie wyników: <strong>{pageData.total}</strong> | Strona{" "}
+              <strong>{pageData.page}</strong> z <strong>{totalPages}</strong>
+            </span>
+
+            <div>
+              <button
+                type="button"
+                disabled={query.page <= 1}
+                onClick={() => updateQuery({ page: query.page - 1 })}
+              >
+                Poprzednia
+              </button>{" "}
+              <button
+                type="button"
+                disabled={query.page >= pageData.pages}
+                onClick={() => updateQuery({ page: query.page + 1 })}
+              >
+                Następna
+              </button>
+            </div>
+          </div>
+
+          {visibleStudents.length === 0 ? (
+            <p>
+              {hasActiveFilters
+                ? "Brak wyników spełniających wybrane kryteria."
+                : "Brak studentów."}
+            </p>
+          ) : (
+            <StudentList
+              students={visibleStudents}
+              totalCount={pageData.total}
+              selectedId={null}
+              togglingId={togglingId}
+              deletingId={deletingId}
+              onSelect={id => navigate(`/students/${id}`)}
+              onDelete={handleDelete}
+              onToggleActive={handleToggleActive}
+            />
+          )}
+        </>
       )}
     </>
   )

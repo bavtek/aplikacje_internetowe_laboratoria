@@ -1,55 +1,79 @@
 export default function StudentFilters({
-  searchQuery,
-  onSearchChange,
+  city,
   fieldOfStudy,
-  onFieldChange,
-  availableFields,
+  sort,
   order,
-  onOrderChange,
-  filteredCount
+  searchName,
+  onSearchNameChange,
+  onUpdateQuery,
+  onReset
 }) {
   return (
-    <section aria-label="Filtrowanie i sortowanie">
+    <section className="filters">
       <div>
-        <label htmlFor="searchQuery">Szukaj po imieniu i nazwisku: </label>
+        <label htmlFor="filter-city">Miasto</label>
         <input
-          id="searchQuery"
-          type="search"
-          placeholder="np. Jan Nowak"
-          value={searchQuery}
-          onChange={e => onSearchChange(e.target.value)}
+          id="filter-city"
+          type="text"
+          placeholder="np. Lublin"
+          value={city}
+          onChange={e => onUpdateQuery({ city: e.target.value })}
         />
       </div>
 
       <div>
-        <label htmlFor="filterField">Kierunek: </label>
-        <select
-          id="filterField"
+        <label htmlFor="filter-field">Kierunek studiów</label>
+        <input
+          id="filter-field"
+          type="text"
+          placeholder="np. Informatyka"
           value={fieldOfStudy}
-          onChange={e => onFieldChange(e.target.value)}
+          onChange={e => onUpdateQuery({ fieldOfStudy: e.target.value })}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="filter-sort">Sortuj według</label>
+        <select
+          id="filter-sort"
+          value={sort}
+          onChange={e => onUpdateQuery({ sort: e.target.value })}
         >
-          <option value="">Wszystkie kierunki</option>
-          {availableFields.map(field => (
-            <option key={field} value={field}>
-              {field}
-            </option>
-          ))}
+          <option value="fullName">Imię i nazwisko</option>
+          <option value="city">Miasto</option>
+          <option value="year">Rok studiów</option>
+          <option value="createdAt">Data utworzenia</option>
         </select>
       </div>
 
       <div>
-        <label htmlFor="sortOrder">Sortowanie (imię i nazwisko): </label>
+        <label htmlFor="filter-order">Kolejność</label>
         <select
-          id="sortOrder"
+          id="filter-order"
           value={order}
-          onChange={e => onOrderChange(e.target.value)}
+          onChange={e => onUpdateQuery({ order: e.target.value })}
         >
-          <option value="asc">Alfabetycznie (A–Z)</option>
-          <option value="desc">Odwrotnie (Z–A)</option>
+          <option value="asc">Rosnąco (A–Z / 1–5)</option>
+          <option value="desc">Malejąco (Z–A / 5–1)</option>
         </select>
       </div>
 
-      <p>Znaleziono: {filteredCount}</p>
+      <div>
+        <label htmlFor="filter-search">Szukaj na bieżącej stronie</label>
+        <input
+          id="filter-search"
+          type="text"
+          placeholder="Imię lub nazwisko..."
+          value={searchName}
+          onChange={e => onSearchNameChange(e.target.value)}
+        />
+      </div>
+
+      <div>
+        <button type="button" onClick={onReset}>
+          Wyczyść filtry
+        </button>
+      </div>
     </section>
   )
 }
