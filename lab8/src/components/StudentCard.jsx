@@ -4,6 +4,7 @@ export default function StudentCard({
   student,
   selected,
   isToggling = false,
+  isDeleting = false,
   onSelect,
   onDelete,
   onToggleActive
@@ -23,7 +24,7 @@ export default function StudentCard({
         <input
           type="checkbox"
           checked={student.active}
-          disabled={isToggling}
+          disabled={isToggling || isDeleting}
           onChange={() => onToggleActive(student.id)}
         />
         Aktywny
@@ -42,9 +43,10 @@ export default function StudentCard({
         <button
           type="button"
           aria-label={`Usuń ${student.fullName}`}
+          disabled={isDeleting}
           onClick={() => onDelete(student.id)}
         >
-          Usuń
+          {isDeleting ? "Usuwanie..." : "Usuń"}
         </button>
       </div>
     </article>
