@@ -77,6 +77,35 @@ async function update(id, { fullName, email, city, fieldOfStudy, year, active = 
   return result.affectedRows === 1;
 }
 
+async function updatePartial(id, data) {
+  const columns = {
+    fullName: "full_name",
+    email: "email",
+    city: "city",
+    fieldOfStudy: "field_of_study",
+    year: "year",
+    active: "active"
+  };
+
+  const entries = Object.entries(data).filter(
+    ([key, value]) => key in columns && value !== undefined
+  );
+
+  if (entries.length === 0) {
+    return false;
+  }
+
+  const setClause = entries.map(([key]) => `${columns[key]} = ?`).join(", ");
+  const values = entries.map(([, value]) => value);
+
+  const [result] = await pool.execute(
+    `UPDATE students SET ${setClause} WHERE id = ?`,
+    [...values, id]
+  );
+
+  return result.affectedRows === 1;
+}
+
 async function remove(id) {
   const [result] = await pool.execute(
     `DELETE FROM students WHERE id = ?`,
@@ -85,4 +114,4 @@ async function remove(id) {
   return result.affectedRows === 1;
 }
 
-module.exports = { findAll, findById, create, update, remove };
+module.exports = { findAll, findById, create, update, updatePartial, remove };
