@@ -4,6 +4,7 @@ import Header from "./components/Header"
 import Footer from "./components/Footer"
 import StudentsPage from "./pages/StudentsPage"
 import StudentDetailsPage from "./pages/StudentDetailsPage"
+import EditStudentPage from "./pages/EditStudentPage"
 import NotFoundPage from "./pages/NotFoundPage"
 
 export default function App() {
@@ -17,10 +18,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/students" replace />} />
           <Route path="/students" element={<StudentsPage />} />
-          <Route
-            path="/students/:id"
-            element={<StudentDetailsPage students={[]} />}
-          />
+          <Route path="/students/:id" element={<StudentDetailsPage />} />
+          <Route path="/students/:id/edit" element={<EditStudentPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

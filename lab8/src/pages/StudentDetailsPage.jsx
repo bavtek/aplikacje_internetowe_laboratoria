@@ -1,14 +1,49 @@
+import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router"
+import { studentsApi } from "../api/studentsApi"
 
-export default function StudentDetailsPage({ students }) {
+export default function StudentDetailsPage() {
   const { id } = useParams()
-  const student = students.find(s => s.id === Number(id))
+  const [student, setStudent] = useState(null)
+  const [status, setStatus] = useState("loading")
+  const [error, setError] = useState("")
 
-  if (!student) {
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadStudent() {
+      setStatus("loading")
+      setError("")
+      try {
+        const data = await studentsApi.getById(id, {
+          signal: controller.signal
+        })
+        setStudent(data)
+        setStatus("data")
+      } catch (err) {
+        if (err.name === "AbortError") return
+        setError(
+          err.status === 404
+            ? "Student nie istnieje."
+            : err.message
+        )
+        setStatus("error")
+      }
+    }
+
+    loadStudent()
+
+    return () => controller.abort()
+  }, [id])
+
+  if (status === "loading") {
+    return <p>Ładowanie...</p>
+  }
+
+  if (status === "error") {
     return (
-      <section className="student-details">
-        <h2>Nie znaleziono studenta</h2>
-        <p>Student o identyfikatorze {id} nie istnieje.</p>
+      <section className="student-details" role="alert">
+        <p>{error}</p>
         <Link to="/students" className="btn-link">
           Powrót do listy studentów
         </Link>
@@ -18,18 +53,24 @@ export default function StudentDetailsPage({ students }) {
 
   return (
     <article className="student-details">
-      <h2>{student.fullName}</h2>
+      <h1>{student.fullName}</h1>
       <p><strong>ID:</strong> {student.id}</p>
       <p><strong>E-mail:</strong> {student.email}</p>
       <p><strong>Miasto:</strong> {student.city}</p>
-      <p><strong>Kierunek studiów:</strong> {student.fieldOfStudy}</p>
-      <p><strong>Rok studiów:</strong> {student.year}</p>
-      <p><strong>Status:</strong> {student.active ? "Aktywny" : "Nieaktywny"}</p>
-      <p><strong>Data utworzenia:</strong> {new Date(student.createdAt).toLocaleString("pl-PL")}</p>
+      <p><strong>Kierunek:</strong> {student.fieldOfStudy}, rok {student.year}</p>
+      <p><strong>Status:</strong> {student.active ? "aktywny" : "nieaktywny"}</p>
+      {student.createdAt && (
+        <p><strong>Data utworzenia:</strong> {new Date(student.createdAt).toLocaleString("pl-PL")}</p>
+      )}
 
-      <Link to="/students" className="btn-link">
-        Powrót do listy
-      </Link>
+      <div className="toolbar">
+        <Link to={`/students/${student.id}/edit`} className="btn-link">
+          Edytuj
+        </Link>
+        <Link to="/students" className="btn-link">
+          Powrót do listy
+        </Link>
+      </div>
     </article>
   )
 }
