@@ -1,0 +1,187 @@
+#root {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+header,
+footer {
+  padding: 1rem 0;
+}
+
+header {
+  border-bottom: 2px solid #e5e7eb;
+  margin-bottom: 1.5rem;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+footer {
+  border-top: 1px solid #e5e7eb;
+  margin-top: 2rem;
+  color: #6b7280;
+}
+
+section[aria-label="Podsumowanie"],
+section[aria-label="Filtrowanie i sortowanie"],
+form,
+.student-details {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+section[aria-label="Podsumowanie"] {
+  display: flex;
+  gap: 2rem;
+  font-weight: 600;
+}
+
+section[aria-label="Podsumowanie"] p {
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+form div,
+section[aria-label="Filtrowanie i sortowanie"] div {
+  margin-bottom: 0.75rem;
+}
+
+label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+input:not([type]),
+select {
+  width: 100%;
+  max-width: 400px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+[role="alert"] {
+  color: #dc2626;
+  font-size: 0.85rem;
+  margin: 0.25rem 0 0;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #2563eb;
+  background-color: #2563eb;
+  color: #ffffff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+button:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+button:disabled {
+  background-color: #9ca3af;
+  border-color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.student-card {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.student-card.selected {
+  border: 2px solid #2563eb;
+  background-color: #eff6ff;
+}
+
+.student-card h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+}
+
+.student-card p {
+  margin: 0.2rem 0;
+}
+
+.student-card label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+  cursor: pointer;
+}
+
+.student-card div {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.student-details {
+  border-left: 4px solid #2563eb;
+}
+
+.main-nav {
+  margin-bottom: 1.25rem;
+}
+
+.main-nav a {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.main-nav a.active {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.student-card h2 a {
+  color: #1f2937;
+  text-decoration: none;
+}
+
+.student-card h2 a:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.btn-link {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #2563eb;
+  background-color: #ffffff;
+  color: #2563eb;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.btn-link:hover {
+  background-color: #eff6ff;
+}
